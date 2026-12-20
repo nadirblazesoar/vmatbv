@@ -1,0 +1,913 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+/*
+ * The table's personality, layered last over the feature styles. Colors and fonts only through
+ * var(--tg-...) from theme.ts.
+ *
+ *   R.E.P.O.  everything about stocks and money: dark hardware panels with scanlines, amber condensed
+ *             titles that flicker like a cheap monitor, a plain stock font (IBM Plex Mono) for numbers.
+ *   Balatro   cards and headlines: cream newspaper cards in Bergoom with ink borders, tilts, a lift on
+ *             hover, a deal-in when they arrive. The headline papers (news/news.css) are the model.
+ *   Effects   scale with --hype (0..1, fx/hype.ts): the better the player does, the louder it gets.
+ */
+
+/* ------------------------------------------------------------------ fonts everywhere */
+
+/* Everything reads in the paper face (Bergoom) by default: shop, results, lobby, header... */
+body {
+  font-family: var(--tg-font-paper);
+}
+/* ...and in the stock font across the stock side (titles get the industrial face below). */
+.market-list,
+.market-chart,
+.order,
+.money,
+.positions,
+.rivals,
+.earnings,
+.floor {
+  font-family: var(--tg-font-mono);
+}
+/* Buttons and fields take the font of where they sit. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* ------------------------------------------------------------------ the table: a slow Balatro swirl */
+
+.play::before {
+  content: '';
+  position: fixed;
+  inset: -40vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 35%, color-mix(in srgb, var(--tg-color-balatro-blue) 12%, transparent) 0 18%, transparent 42%),
+    radial-gradient(circle at 70% 65%, color-mix(in srgb, var(--tg-color-balatro-red) 10%, transparent) 0 16%, transparent 40%),
+    conic-gradient(from 0deg, var(--tg-color-bg), color-mix(in srgb, var(--tg-color-bg) 80%, var(--tg-color-shadow)), var(--tg-color-bg));
+  /* Static on purpose: this layer is several screens big, and rotating it (even slowly) made the
+     browser recomposite it on every frame of the whole game. */
+  transform: rotate(-12deg);
+}
+.play {
+  position: relative;
+  isolation: isolate;
+}
+
+/* ------------------------------------------------------------------ R.E.P.O.: the stock side */
+
+.market-list,
+.market-chart,
+.order,
+.money,
+.positions,
+.rivals,
+.desk__positions,
+.desk__money {
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--tg-color-repo-edge) 35%, var(--tg-color-repo-panel)), var(--tg-color-repo-panel) 70%);
+  border: 2px solid var(--tg-color-repo-edge);
+  border-radius: 6px;
+  box-shadow:
+    0 5px 0 var(--tg-color-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--tg-color-repo-amber) 8%, transparent),
+    inset 0 0 40px color-mix(in srgb, var(--tg-color-shadow) 70%, transparent);
+}
+/* Scanlines over the whole panel: a cheap security monitor. They never take the mouse. */
+.market-list::after,
+.market-chart::after,
+.order::after,
+.money::after,
+.positions::after,
+.rivals::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tg-color-shadow) 28%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+  /* No mix-blend-mode: these panels repaint every tick (list, chart), and a blended layer on top
+     makes every repaint recomposite the whole panel. Plain alpha looks the same here. */
+}
+.market-list .panel__title,
+.market-chart .panel__title,
+.order .panel__title,
+.money .panel__title,
+.positions .panel__title,
+.rivals .panel__title {
+  font-family: var(--tg-font-repo);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--tg-color-repo-amber);
+  text-shadow:
+    0 0 6px color-mix(in srgb, var(--tg-color-repo-amber) 55%, transparent),
+    0 2px 0 var(--tg-color-shadow);
+  animation: look-flicker 7s steps(1) infinite;
+}
+/* A little REC light before every stock title. */
+.market-list .panel__title::before,
+.market-chart .panel__title::before,
+.order .panel__title::before,
+.money .panel__title::before,
+.positions .panel__title::before,
+.rivals .panel__title::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 8px 3px 0;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--tg-color-down);
+  box-shadow: 0 0 6px var(--tg-color-down);
+  animation: look-rec 1.6s steps(1) infinite;
+}
+.market-list .panel__aside,
+.market-chart .panel__aside,
+.order .panel__aside,
+.money .panel__aside,
+.positions .panel__aside,
+.rivals .panel__aside {
+  font-family: var(--tg-font-mono);
+  font-size: 11px;
+}
+@keyframes look-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 0.55;
+  }
+  92% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 0.75;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+@keyframes look-rec {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* The speaker icon (sound on / off). */
+.sound-toggle {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 6px;
+  line-height: 0;
+}
+.sound-toggle[aria-pressed='false'] {
+  opacity: 0.6;
+}
+
+/* Stock numbers in the stock font. */
+.sym-head__ticker,
+.sym-head__price,
+.positions__worth,
+.positions__pnl,
+.positions__table,
+.rival__worth,
+.rival__amount,
+.order__on,
+.order__fill,
+.order__held {
+  font-family: var(--tg-font-mono);
+}
+.sym-head__price,
+.sym-head__ticker {
+  letter-spacing: -0.02em;
+}
+
+/* The header: same hardware. */
+.phase-header {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tg-color-repo-edge) 45%, var(--tg-color-repo-panel)), var(--tg-color-repo-panel));
+}
+.phase-header__name,
+.phase-header__quarter,
+.phase-header__countdown {
+  font-family: var(--tg-font-repo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.phase-header__name {
+  font-size: 26px;
+  line-height: 1;
+}
+.phase-header__countdown {
+  font-size: 32px;
+  color: var(--tg-color-repo-amber);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--tg-color-repo-amber) 50%, transparent);
+}
+.phase-header__countdown--urgent {
+  color: var(--tg-color-down);
+  text-shadow: 0 0 10px var(--tg-color-down);
+  animation: look-urgent 0.5s ease-in-out infinite;
+}
+@keyframes look-urgent {
+  50% {
+    scale: 1.12;
+  }
+}
+
+/* Bet buttons: chunky hardware keys with a glow that grows with hype. */
+.bet-btn {
+  font-family: var(--tg-font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 6px;
+  box-shadow:
+    0 4px 0 var(--tg-color-shadow),
+    inset 0 -3px 0 color-mix(in srgb, var(--tg-color-shadow) 35%, transparent),
+    0 0 calc(var(--hype, 0) * 18px) color-mix(in srgb, var(--tg-color-repo-amber) calc(var(--hype, 0) * 70%), transparent);
+  transition: filter 120ms ease;
+}
+.bet-btn:hover:not(:disabled) {
+  filter: brightness(1.15) saturate(1.1);
+}
+
+/* Net worth: the big amber readout. */
+.money-score {
+  position: relative;
+  display: inline-block;
+  font-family: var(--tg-font-repo);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  color: var(--tg-color-repo-amber);
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--tg-color-repo-amber) 55%, transparent),
+    0 3px 0 var(--tg-color-shadow);
+}
+.money-score__value {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  /* Wobbles more the better the player is doing. */
+  animation: look-score-wobble calc(2.4s - var(--hype, 0) * 1.4s) ease-in-out infinite;
+}
+.money-score__value--up {
+  animation:
+    look-flash-up 420ms ease-out,
+    look-score-wobble calc(2.4s - var(--hype, 0) * 1.4s) ease-in-out infinite;
+}
+.money-score__value--down {
+  animation:
+    look-flash-down 420ms ease-out,
+    look-score-wobble calc(2.4s - var(--hype, 0) * 1.4s) ease-in-out infinite;
+}
+/* On fire: flames behind the number, from nothing (hype 0) to a blaze (hype 1). */
+.money-score::before {
+  content: '';
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 10%;
+  height: 120%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: calc(var(--hype, 0) * 1.2 - 0.1);
+  background:
+    radial-gradient(ellipse 30% 60% at 20% 100%, var(--tg-color-balatro-red), transparent 70%),
+    radial-gradient(ellipse 30% 75% at 50% 100%, var(--tg-color-warn), transparent 70%),
+    radial-gradient(ellipse 30% 60% at 80% 100%, var(--tg-color-balatro-red), transparent 70%);
+  filter: blur(6px);
+  transform-origin: 50% 100%;
+  animation: look-fire 0.6s ease-in-out infinite alternate;
+}
+@keyframes look-fire {
+  from {
+    transform: scaleY(0.85) skewX(-3deg);
+  }
+  to {
+    transform: scaleY(1.15) skewX(3deg);
+  }
+}
+@keyframes look-score-wobble {
+  25% {
+    rotate: calc(var(--hype, 0) * -2.5deg - 0.3deg);
+  }
+  75% {
+    rotate: calc(var(--hype, 0) * 2.5deg + 0.3deg);
+  }
+}
+@keyframes look-flash-up {
+  from {
+    color: var(--tg-color-up);
+    scale: 1.12;
+  }
+}
+@keyframes look-flash-down {
+  from {
+    color: var(--tg-color-down);
+    scale: 0.94;
+  }
+}
+
+/* ------------------------------------------------------------------ hot: a winning bet shakes */
+
+/* --hot (0..1, fx/hot.ts). Only the label inside a button moves; the button box stays put. */
+.fx-hot {
+  --hot-glow: color-mix(in srgb, var(--tg-color-accent) calc(var(--hot) * 100%), transparent);
+}
+button.fx-hot {
+  animation: look-hot-glow calc(1.1s - var(--hot) * 0.6s) ease-in-out infinite;
+}
+.fx-hot .fx-hot__label,
+span.fx-hot {
+  display: inline-block;
+  animation: look-shake calc(0.42s - var(--hot) * 0.24s) linear infinite;
+}
+@keyframes look-hot-glow {
+  0%,
+  100% {
+    box-shadow: 0 3px 0 var(--tg-color-shadow), 0 0 calc(var(--hot) * 6px) var(--hot-glow);
+  }
+  50% {
+    box-shadow: 0 3px 0 var(--tg-color-shadow), 0 0 calc(var(--hot) * 22px) var(--hot-glow);
+  }
+}
+@keyframes look-shake {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  20% {
+    translate: calc(var(--hot) * -2.5px) calc(var(--hot) * 1px);
+    rotate: calc(var(--hot) * -4deg);
+  }
+  40% {
+    translate: calc(var(--hot) * 2px) calc(var(--hot) * -1.5px);
+    rotate: calc(var(--hot) * 3deg);
+  }
+  60% {
+    translate: calc(var(--hot) * -1.5px) calc(var(--hot) * -1px);
+    rotate: calc(var(--hot) * -2deg);
+  }
+  80% {
+    translate: calc(var(--hot) * 2.5px) calc(var(--hot) * 1px);
+    rotate: calc(var(--hot) * 4deg);
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+/* ------------------------------------------------------------------ Balatro: cards */
+
+/* Cards look like the headline papers: cream newsprint, ink border, Bergoom, a hard shadow. */
+.card {
+  font-family: var(--tg-font-paper);
+  border: 2px solid var(--tg-color-card-text);
+  border-top: 6px solid var(--card-tint);
+  border-radius: 4px;
+  box-shadow:
+    0 5px 0 var(--tg-color-shadow),
+    0 12px 22px color-mix(in srgb, var(--tg-color-shadow) 55%, transparent);
+  transform: rotate(var(--card-tilt, 0deg));
+  transition:
+    transform 220ms cubic-bezier(0.2, 1.5, 0.4, 1),
+    box-shadow 220ms ease;
+  animation: look-deal 420ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+/* Each card sits at its own slight angle, like a hand of cards. */
+.card:nth-child(3n + 1) {
+  --card-tilt: -1.6deg;
+}
+.card:nth-child(3n + 2) {
+  --card-tilt: 1deg;
+  animation-delay: 70ms;
+}
+.card:nth-child(3n) {
+  --card-tilt: -0.6deg;
+  animation-delay: 140ms;
+}
+/* Balatro hover: the card straightens, lifts and grows. */
+.card:hover {
+  transform: translateY(-6px) rotate(0deg) scale(1.03);
+  box-shadow:
+    0 9px 0 var(--tg-color-shadow),
+    0 20px 30px color-mix(in srgb, var(--tg-color-shadow) 60%, transparent);
+  z-index: 2;
+}
+@keyframes look-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) rotate(calc(var(--card-tilt, 0deg) - 10deg)) scale(0.85);
+  }
+}
+/* The masthead of a card: the type band and a newspaper double rule under it. */
+.card__head {
+  margin: 0 -10px 4px;
+  font-family: var(--tg-font-paper);
+  font-size: 11px;
+  font-weight: 700;
+  border-bottom: 3px double var(--tg-color-card-text);
+}
+.card__name {
+  font-family: var(--tg-font-paper);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.card__text,
+.card__hint {
+  font-family: var(--tg-font-paper);
+}
+.card__text {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.card__price {
+  font-family: var(--tg-font-paper);
+  font-weight: 700;
+  font-size: 17px;
+}
+.card__btn,
+.game-button {
+  flex: none;
+  font-family: var(--tg-font-paper);
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 4px;
+}
+/* Price and discount stay on one line; the price gives way, never the button's word. */
+.card__price {
+  min-width: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.card__discount {
+  white-space: nowrap;
+}
+/* An illegal card smolders. */
+.card--illegal .card__illegal {
+  animation: look-illegal 1.4s ease-in-out infinite;
+}
+@keyframes look-illegal {
+  50% {
+    box-shadow: 0 0 8px var(--tg-color-down);
+  }
+}
+
+/* The card panels (hand, shop) and their titles: Balatro's chunky gold-on-felt. */
+.hand .panel__title,
+.shop .panel__title {
+  font-family: var(--tg-font-paper);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 var(--tg-color-shadow);
+}
+.hand .panel__title {
+  animation: look-bob 3.2s ease-in-out infinite;
+  display: inline-block;
+}
+@keyframes look-bob {
+  50% {
+    translate: 0 -2px;
+    rotate: -1deg;
+  }
+}
+
+/* Headline papers: the ticker is the one dash of color; it bounces in when the paper lands. */
+.paper__ticker {
+  animation: look-ticker-pop 520ms 200ms cubic-bezier(0.2, 1.8, 0.4, 1) backwards;
+}
+@keyframes look-ticker-pop {
+  from {
+    scale: 0.4;
+    rotate: -14deg;
+  }
+}
+
+/* ------------------------------------------------------------------ sizes and margins */
+
+/* Every panel: the same inner margin on all four sides. */
+.panel__head {
+  padding: 8px 12px 6px;
+}
+.panel__body,
+.order .panel__body,
+.hand .panel__body {
+  padding: 0 12px 12px;
+}
+.phase-header {
+  padding: 4px 12px;
+}
+/* One title size everywhere; the industrial face runs small, so it gets a few more pixels. */
+.panel__title {
+  font-size: 15px;
+}
+.market-list .panel__title,
+.market-chart .panel__title,
+.order .panel__title,
+.money .panel__title,
+.positions .panel__title,
+.rivals .panel__title {
+  font-size: 21px;
+}
+.hand .panel__title,
+.shop .panel__title {
+  font-size: 16px;
+}
+.phase-header__name {
+  font-size: 24px;
+}
+.phase-header__countdown {
+  font-size: 28px;
+}
+.money-score {
+  font-size: 34px;
+}
+
+/* The side column is shorter now (it ends where the bottom row starts): compact bets and money. */
+.order .panel__body {
+  gap: 6px;
+}
+.bet-btn {
+  min-height: 32px;
+}
+.order .order__cash--primary {
+  min-height: 30px;
+  padding: 2px 12px;
+}
+.order__fill {
+  padding: 2px 8px;
+}
+.money .panel__body {
+  gap: 2px;
+}
+/* Hand cards: name, a short text, target and button. */
+.hand .card__text {
+  flex: none;
+  -webkit-line-clamp: 1;
+}
+.hand .card,
+.hand__slot {
+  max-height: 200px;
+}
+
+/* Positions: tighter rows so more fit without scrolling. */
+.positions__table {
+  border-spacing: 0 4px;
+  line-height: 30px;
+}
+
+/* ------------------------------------------------------------------ logo */
+
+.game-logo {
+  display: inline-block;
+  line-height: 0;
+}
+.game-logo__img {
+  display: block;
+  width: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.phase-header__brand .game-logo__img {
+  height: 24px;
+}
+.floor__brand .game-logo__img {
+  height: 3.4vw;
+}
+.lobby__hero .game-logo__img {
+  width: min(460px, 80vw);
+  height: auto;
+}
+/* The name screen: the logo fills the card's width (never wider), centered above the form. */
+.join-card__brand {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.join-card__brand .game-logo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+}
+.join-card__brand .game-logo__img {
+  width: 100%;
+  height: auto;
+}
+.floor__lobby-brand .game-logo__img {
+  width: 52vw;
+  height: auto;
+}
+
+/* ------------------------------------------------------------------ lobby and cash-out controls */
+
+.bet-btn.lobby__start {
+  width: 100%;
+  min-height: 42px;
+  font-size: 18px;
+}
+
+.game-button.lobby__option {
+  flex: 1 0 auto;
+  min-width: 36px;
+  min-height: 30px;
+}
+
+.game-button.lobby__option[aria-checked='true'] {
+  color: var(--tg-color-on-accent);
+  background: var(--tg-color-accent);
+}
+.game-button.lobby__option[aria-checked='true']:hover:not(:disabled) {
+  background: var(--tg-color-accent);
+  filter: brightness(1.08);
+}
+
+.bet-btn.lobby__start:focus-visible,
+.game-button:focus-visible,
+.ready-btn:focus-visible {
+  outline: 2px solid var(--tg-color-accent);
+  outline-offset: 2px;
+}
+
+.game-button.positions__close {
+  min-height: 28px;
+  padding: 3px 12px;
+  font-size: 14px;
+}
+button.positions__close:disabled,
+.positions__close:disabled .fx-hot__label {
+  animation: none;
+}
+
+/* ------------------------------------------------------------------ ready up: one chunky Balatro button */
+
+.ready-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 14px;
+  font-family: var(--tg-font-paper);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tg-color-on-accent);
+  background: var(--tg-color-accent);
+  border: 2px solid var(--tg-color-card-text);
+  border-radius: 8px;
+  box-shadow: 0 4px 0 var(--tg-color-card-text);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+.ready-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px) rotate(-1deg);
+}
+.ready-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tg-color-card-text);
+}
+/* Pressed: green, still counting the others in. */
+.ready-btn--ready,
+.ready-btn--ready:disabled {
+  color: var(--tg-color-on-up);
+  background: var(--tg-color-up);
+  cursor: default;
+  opacity: 1;
+}
+.ready-btn:disabled:not(.ready-btn--ready) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* The count of ready players sits inside the button, as a dark chip. */
+.ready-btn__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-family: var(--tg-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--tg-color-card-face);
+  background: var(--tg-color-card-text);
+  border-radius: 5px;
+}
+
+/* ------------------------------------------------------------------ popups and sale chips */
+
+/* Every popup: the condensed industrial face with a thick ink outline, like a stamped readout. */
+.fx-popup {
+  font-family: var(--tg-font-repo);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    -2px -2px 0 var(--tg-color-shadow),
+    2px -2px 0 var(--tg-color-shadow),
+    -2px 2px 0 var(--tg-color-shadow),
+    2px 2px 0 var(--tg-color-shadow),
+    0 4px 0 var(--tg-color-shadow),
+    0 0 18px color-mix(in srgb, var(--fx-color) 70%, transparent);
+}
+/* Money from a trade: a tilted chip in the trade's color, Balatro score style, with the stock font. */
+.fx-popup--chip {
+  padding: 0.08em 0.45em 0.02em;
+  font-family: var(--tg-font-mono);
+  letter-spacing: -0.01em;
+  color: var(--tg-color-card-text);
+  text-shadow: none;
+  background: var(--fx-color);
+  border: 3px solid var(--tg-color-shadow);
+  border-radius: 0.25em;
+  box-shadow:
+    0 5px 0 var(--tg-color-shadow),
+    0 0 24px color-mix(in srgb, var(--fx-color) 60%, transparent);
+}
+
+/* ------------------------------------------------------------------ mayhem */
+
+/* Flashbang: the whole page goes white, then fades back (clicks still go through). */
+.fx-flashbang {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--tg-color-text-bright);
+  animation: fx-flashbang 4500ms cubic-bezier(0.7, 0, 0.9, 0.4) forwards;
+}
+@keyframes fx-flashbang {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Frozen: ice over the bet panel. */
+.order--frozen {
+  position: relative;
+}
+.order__frozen {
+  position: absolute;
+  inset: 40px 12px 12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  font-family: var(--tg-font-repo);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--tg-color-text-bright);
+  text-shadow: 0 0 14px var(--tg-color-info);
+  background: color-mix(in srgb, var(--tg-color-info) 35%, transparent);
+  border: 2px solid var(--tg-color-info);
+  border-radius: 6px;
+  animation: look-frost 2.4s ease-in-out infinite;
+}
+@keyframes look-frost {
+  50% {
+    background: color-mix(in srgb, var(--tg-color-info) 22%, transparent);
+  }
+}
+/* Player-aimed cards: one small button per rival. */
+.card__btn--rival {
+  color: var(--tg-color-card-face);
+  background: var(--tg-color-balatro-red);
+}
+
+/* ------------------------------------------------------------------ SEC meter */
+
+/* The chance of being caught: a bar that fills and heats up (--sec-fill 0..1 of the cap). */
+.sec-meter {
+  --sec-color: var(--tg-color-up);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tg-color-text);
+}
+.sec-meter__label {
+  font-family: var(--tg-font-repo);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+.sec-meter__bar {
+  position: relative;
+  width: 92px;
+  height: 10px;
+  overflow: hidden;
+  background: var(--tg-color-bg-inset);
+  border: 2px solid var(--tg-color-shadow);
+  border-radius: 3px;
+}
+.sec-meter__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--sec-color);
+  box-shadow: 0 0 8px var(--sec-color);
+  transform: scaleX(var(--sec-fill, 0));
+  transform-origin: left center;
+  transition: transform 400ms cubic-bezier(0.2, 1.4, 0.4, 1), background 300ms ease;
+}
+.sec-meter__pct {
+  min-width: 3.4ch;
+  text-align: right;
+  color: var(--sec-color);
+}
+.sec-meter--warm {
+  --sec-color: var(--tg-color-warn);
+}
+/* Hot: red, and the whole meter throbs. */
+.sec-meter--hot {
+  --sec-color: var(--tg-color-down);
+}
+.sec-meter--hot .sec-meter__bar {
+  animation: sec-throb 0.9s ease-in-out infinite;
+}
+/* Critical: police lights, and the reading shakes. */
+.sec-meter--critical {
+  --sec-color: var(--tg-color-down);
+}
+.sec-meter--critical .sec-meter__bar {
+  animation: sec-police 0.5s steps(1) infinite;
+}
+.sec-meter--critical .sec-meter__pct,
+.sec-meter--critical .sec-meter__label {
+  display: inline-block;
+  animation: look-shake 0.22s linear infinite;
+  --hot: 1;
+}
+.sec-meter--critical .sec-meter__fill {
+  animation: sec-strobe 0.5s steps(1) infinite;
+}
+@keyframes sec-throb {
+  50% {
+    box-shadow: 0 0 10px var(--tg-color-down);
+    scale: 1.06;
+  }
+}
+@keyframes sec-police {
+  0% {
+    border-color: var(--tg-color-down);
+    box-shadow: -6px 0 12px var(--tg-color-down);
+  }
+  50% {
+    border-color: var(--tg-color-balatro-blue);
+    box-shadow: 6px 0 12px var(--tg-color-balatro-blue);
+  }
+}
+@keyframes sec-strobe {
+  50% {
+    background: var(--tg-color-balatro-blue);
+    box-shadow: 0 0 10px var(--tg-color-balatro-blue);
+  }
+}
+
+/* ------------------------------------------------------------------ comfort */
+
+@media (prefers-reduced-motion: reduce) {
+  .play::before,
+  .money-score__value,
+  .money-score::before,
+  .fx-hot .fx-hot__label,
+  span.fx-hot,
+  button.fx-hot,
+  .card,
+  .hand .panel__title,
+  .paper__ticker,
+  .phase-header__countdown--urgent,
+  .order__frozen,
+  .sec-meter__bar,
+  .sec-meter__fill,
+  .sec-meter__pct,
+  .sec-meter__label,
+  .market-list .panel__title,
+  .market-chart .panel__title,
+  .order .panel__title,
+  .money .panel__title,
+  .positions .panel__title,
+  .rivals .panel__title,
+  .card--illegal .card__illegal {
+    animation: none;
+  }
+}

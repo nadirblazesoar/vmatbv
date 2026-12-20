@@ -1,0 +1,456 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+/* Results and final screens (stage panel on /play) and the floor leaderboard. Theme tokens only. */
+
+.results .panel__body {
+  overflow: auto;
+  padding: 10px 12px;
+  gap: 10px;
+}
+.results__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 16px;
+  align-content: start;
+}
+.results__grid:has(> .quarter-worth) {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: auto minmax(170px, 1fr);
+}
+.results__block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.results__heading {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--tg-color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--tg-color-border);
+  padding-bottom: 3px;
+}
+.results__heading--alert {
+  color: var(--tg-color-down);
+}
+.results__dim {
+  color: var(--tg-color-text-dim);
+}
+
+/* ---------------------------------------------------------------- leaderboard */
+
+.results__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 22px;
+}
+.results__table th {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--tg-color-text-dim);
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.results__table th:nth-child(-n + 2),
+.results__table td:nth-child(-n + 2) {
+  text-align: left;
+}
+.results__table td {
+  text-align: right;
+  white-space: nowrap;
+  padding: 0 4px;
+  border-top: 1px solid var(--tg-color-border);
+}
+.results__table td.results__worth {
+  font-family: var(--tg-font-mono);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 38px;
+  color: var(--tg-color-text-bright);
+}
+.results__table td.results__name {
+  font-size: 16px;
+}
+.results__row--me {
+  background: color-mix(in srgb, var(--tg-color-accent) 12%, transparent);
+}
+.results__name {
+  color: var(--tg-color-text-bright);
+  font-weight: 700;
+}
+.results__tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  font-size: 9px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+  color: var(--tg-color-on-accent);
+  background: var(--tg-color-accent);
+  vertical-align: middle;
+}
+.results__tag--down,
+.results__tag--card {
+  background: var(--tg-color-down);
+}
+.results__tag--warn {
+  background: var(--tg-color-warn);
+}
+.results__pnl--up {
+  color: var(--tg-color-up);
+}
+.results__pnl--down {
+  color: var(--tg-color-down);
+}
+
+/* ---------------------------------------------------------------- my quarter */
+
+.results__facts {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.results__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.results__facts dt {
+  color: var(--tg-color-text-dim);
+}
+.results__facts dd {
+  margin: 0;
+  color: var(--tg-color-text-bright);
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- quarter net worth */
+
+.quarter-worth {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.quarter-worth__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+}
+.quarter-worth__legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quarter-worth__legend span {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.quarter-worth__plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  padding: 10px 12px 6px 8px;
+  background: var(--tg-color-bg-inset);
+  border: 1px solid var(--tg-color-border);
+  border-radius: 4px;
+  color: var(--tg-color-text-dim);
+  font-size: 11px;
+}
+.results .quarter-worth__plot {
+  flex: 1;
+  height: 0;
+  min-height: 120px;
+}
+.quarter-worth__prices {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.quarter-worth__plot svg {
+  width: 100%;
+  height: 100%;
+}
+.quarter-worth__plot line {
+  stroke: var(--tg-color-border);
+}
+.quarter-worth__plot path {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.quarter-worth__days {
+  grid-column: 2;
+  position: relative;
+  height: 1.4em;
+}
+.quarter-worth__days span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.quarter-worth__days span:first-child {
+  transform: none;
+}
+.quarter-worth__days span:last-child {
+  transform: translateX(-100%);
+}
+.quarter-worth__reveal {
+  animation: quarter-worth-reveal 1.4s linear both;
+  transform-origin: 0 0;
+}
+@keyframes quarter-worth-reveal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.results__news {
+  grid-column: 1 / -1;
+}
+.results__list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- final */
+
+.results__again {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 10px;
+  border: 1px solid var(--tg-color-accent);
+  border-radius: 3px;
+  background: var(--tg-color-accent);
+  color: var(--tg-color-on-accent);
+  cursor: pointer;
+}
+.results__again:hover {
+  background: color-mix(in srgb, var(--tg-color-accent) 80%, var(--tg-color-text-bright));
+}
+
+.results__winner {
+  font-size: 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--tg-color-accent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tg-color-accent) 10%, transparent);
+}
+.results__winner-name,
+.results__winner-money {
+  color: var(--tg-color-accent);
+  font-weight: 700;
+}
+.results__award-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.results__award {
+  padding: 8px;
+  border: 1px solid var(--tg-color-border);
+  border-radius: 3px;
+  background: var(--tg-color-bg-inset);
+  font-size: 12px;
+}
+.results__award--me {
+  border-color: var(--tg-color-accent);
+}
+.results__award-title {
+  font-size: 10px;
+  color: var(--tg-color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.results__award-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tg-color-text-bright);
+}
+
+/* ---------------------------------------------------------------- floor (projector) */
+
+.floor-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+.floor-board .results__table {
+  font-size: 2.2vw;
+  line-height: 1.7;
+}
+.floor-board .results__table td.results__worth,
+.floor-board .results__table td.results__name {
+  font-size: 1em;
+  line-height: inherit;
+}
+.floor-board .results__table td.results__worth {
+  font-size: 1.25em;
+}
+.floor-board .results__table th {
+  font-size: 1vw;
+}
+.floor-board .results__tag {
+  font-size: 0.8vw;
+  line-height: 1.4;
+}
+.floor-board__standings {
+  flex: 0 1 48%;
+  min-height: 0;
+  overflow: auto;
+}
+.floor-board__standings .results__table {
+  font-size: clamp(14px, 1.3vw, 24px);
+}
+.floor-board .quarter-worth {
+  flex: 1;
+  min-height: 0;
+}
+.floor-board .quarter-worth__legend,
+.floor-board .quarter-worth__plot,
+.floor-board .quarter-worth .results__heading {
+  font-size: clamp(13px, 1.15vw, 24px);
+}
+.floor-board .quarter-worth__plot {
+  flex: 1;
+  min-height: 0;
+}
+.floor-board .quarter-worth__plot path {
+  stroke-width: 3;
+}
+.floor-board .results__winner {
+  font-size: 2.6vw;
+}
+.floor-board .results__award-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.floor-board .results__award {
+  font-size: 1vw;
+}
+.floor-board .results__award-title {
+  font-size: 0.9vw;
+}
+.floor-board .results__award-name {
+  font-size: 1.6vw;
+}
+
+.moment {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vh;
+  padding: 4vw;
+  text-align: center;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--tg-color-down) 16%, transparent) 0 2vw,
+      transparent 2vw 4vw
+    ),
+    color-mix(in srgb, var(--tg-color-bg) 86%, var(--tg-color-down));
+  background-size:
+    5.66vw 5.66vw,
+    auto;
+  animation:
+    tg-moment-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1),
+    tg-moment-stripes 1.2s linear infinite;
+}
+.moment--regime {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--tg-color-warn) 16%, transparent) 0 2vw,
+      transparent 2vw 4vw
+    ),
+    color-mix(in srgb, var(--tg-color-bg) 86%, var(--tg-color-warn));
+  background-size:
+    5.66vw 5.66vw,
+    auto;
+}
+@keyframes tg-moment-stripes {
+  to {
+    background-position:
+      5.66vw 0,
+      0 0;
+  }
+}
+.moment__label {
+  animation: tg-moment-label 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both, tg-moment-throb 0.5s ease-in-out 0.9s infinite alternate;
+  box-shadow: 0 0 4vw color-mix(in srgb, var(--tg-color-down) 70%, transparent);
+}
+.moment__text {
+  animation: tg-moment-text 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s both;
+}
+@keyframes tg-moment-label {
+  from {
+    transform: scale(3) rotate(-8deg);
+    opacity: 0;
+  }
+}
+@keyframes tg-moment-throb {
+  to {
+    transform: scale(1.05) rotate(-1deg);
+  }
+}
+@keyframes tg-moment-text {
+  from {
+    transform: translateY(4vh);
+    opacity: 0;
+  }
+}
+.moment__label {
+  display: inline-block;
+  font-size: 8vw;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--tg-color-text-bright);
+  background: var(--tg-color-down);
+  padding: 0 3vw;
+}
+.moment--regime .moment__label {
+  background: var(--tg-color-warn);
+  color: var(--tg-color-on-accent);
+}
+.moment__text {
+  font-size: 3.2vw;
+  color: var(--tg-color-text-bright);
+  max-width: 80vw;
+}
+@keyframes tg-moment-in {
+  from {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quarter-worth__reveal,
+  .moment,
+  .moment__label,
+  .moment__text {
+    animation: none !important;
+  }
+}

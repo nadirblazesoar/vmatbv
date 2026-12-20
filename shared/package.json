@@ -1,0 +1,20 @@
+{
+  "name": "@tg/shared",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./config": "./config.ts",
+    "./headlines": "./headlines.ts",
+    "./cards": "./cards.ts",
+    "./data/cards.json": "./data/cards.json",
+    "./data/headlines.seed.json": "./data/headlines.seed.json",
+    "./data/placeholders.json": "./data/placeholders.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

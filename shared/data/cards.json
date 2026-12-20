@@ -1,0 +1,585 @@
+[
+  {
+    "defId": "insider_tip",
+    "tier": "insider",
+    "name": "Insider Tip",
+    "description": "See the next real headline a few seconds before everyone else.",
+    "legal": false,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 4,
+    "heat": "insiderTip",
+    "effect": {
+      "kind": "insider_tip",
+      "focus": "any",
+      "leadMult": 1
+    }
+  },
+  {
+    "defId": "boardroom_mole",
+    "tier": "insider",
+    "name": "Boardroom Mole",
+    "description": "Pick a stock. Learn whether it will beat or miss this quarter's earnings, and by how much.",
+    "legal": false,
+    "targetKind": "stock",
+    "needsDirection": false,
+    "priceMult": 1.5,
+    "shopWeight": 2,
+    "heat": "insiderTip",
+    "effect": {
+      "kind": "earnings_peek"
+    }
+  },
+  {
+    "defId": "planted_rumor",
+    "tier": "fake",
+    "name": "Planted Rumor",
+    "description": "Pick a stock and a direction. A fake story moves it, then gets debunked 10-20 s later.",
+    "legal": false,
+    "targetKind": "stock",
+    "needsDirection": true,
+    "priceMult": 1,
+    "shopWeight": 4,
+    "heat": "fakeHeadline",
+    "effect": {
+      "kind": "fake_headline",
+      "scope": "stock",
+      "magnitude": "medium"
+    }
+  },
+  {
+    "defId": "anonymous_source",
+    "tier": "fake",
+    "name": "Anonymous Source",
+    "description": "Pick a stock and a direction. A big fake scoop moves it hard until it is debunked.",
+    "legal": false,
+    "targetKind": "stock",
+    "needsDirection": true,
+    "priceMult": 1.6,
+    "shopWeight": 2,
+    "heat": "fakeHeadline",
+    "effect": {
+      "kind": "fake_headline",
+      "scope": "stock",
+      "magnitude": "large"
+    }
+  },
+  {
+    "defId": "forged_memo",
+    "tier": "fake",
+    "name": "Forged Memo",
+    "description": "Pick a sector and a direction. A leaked fake memo moves the whole sector until it is debunked.",
+    "legal": false,
+    "targetKind": "sector",
+    "needsDirection": true,
+    "priceMult": 2,
+    "shopWeight": 2,
+    "heat": "fakeHeadline",
+    "effect": {
+      "kind": "fake_headline",
+      "scope": "sector",
+      "magnitude": "large"
+    }
+  },
+  {
+    "defId": "panic_button",
+    "tier": "fake",
+    "name": "Panic Button",
+    "description": "Pick a direction. A fake market-wide bombshell moves everything until it is debunked.",
+    "legal": false,
+    "targetKind": "none",
+    "needsDirection": true,
+    "priceMult": 2.5,
+    "shopWeight": 1,
+    "heat": "fakeHeadline",
+    "effect": {
+      "kind": "fake_headline",
+      "scope": "market",
+      "magnitude": "large"
+    }
+  },
+  {
+    "defId": "lucky_strike",
+    "tier": "event",
+    "name": "Lucky Strike",
+    "description": "Pick a stock. It stumbles on a windfall, and the jump is permanent.",
+    "legal": true,
+    "targetKind": "stock",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 3,
+    "heat": null,
+    "effect": {
+      "kind": "event_shock",
+      "scope": "stock",
+      "direction": "up",
+      "magnitude": "large"
+    }
+  },
+  {
+    "defId": "act_of_god",
+    "tier": "event",
+    "name": "Act of God",
+    "description": "Pick a stock. Disaster strikes one of its sites, and the drop is permanent.",
+    "legal": true,
+    "targetKind": "stock",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 3,
+    "heat": null,
+    "effect": {
+      "kind": "event_shock",
+      "scope": "stock",
+      "direction": "down",
+      "magnitude": "large"
+    }
+  },
+  {
+    "defId": "sabotage",
+    "tier": "event",
+    "name": "Sabotage",
+    "description": "Pick a stock. Its flagship plant suffers a very convenient accident. Huge drop, very illegal.",
+    "legal": false,
+    "targetKind": "stock",
+    "needsDirection": false,
+    "priceMult": 1.4,
+    "shopWeight": 2,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "event_shock",
+      "scope": "stock",
+      "direction": "down",
+      "magnitude": "huge"
+    }
+  },
+  {
+    "defId": "mother_lode",
+    "tier": "event",
+    "name": "Mother Lode",
+    "description": "Pick a sector. A huge resource find lifts the whole sector for good.",
+    "legal": true,
+    "targetKind": "sector",
+    "needsDirection": false,
+    "priceMult": 1.6,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "event_shock",
+      "scope": "sector",
+      "direction": "up",
+      "magnitude": "medium"
+    }
+  },
+  {
+    "defId": "freak_weather",
+    "tier": "event",
+    "name": "Freak Weather",
+    "description": "Pick a sector. Storms and quakes shut its facilities, and the drop is permanent.",
+    "legal": true,
+    "targetKind": "sector",
+    "needsDirection": false,
+    "priceMult": 1.6,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "event_shock",
+      "scope": "sector",
+      "direction": "down",
+      "magnitude": "medium"
+    }
+  },
+  {
+    "defId": "server_meltdown",
+    "tier": "event",
+    "name": "Server Meltdown",
+    "description": "Exchange servers go dark for an hour. The whole market drops. Someone tripped over a cable on purpose.",
+    "legal": false,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 2,
+    "shopWeight": 1,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "event_shock",
+      "scope": "market",
+      "direction": "down",
+      "magnitude": "medium"
+    }
+  },
+  {
+    "defId": "surprise_holiday",
+    "tier": "event",
+    "name": "Surprise Holiday",
+    "description": "A national holiday is declared and shoppers flood the malls. Small, permanent lift for the market.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 0.8,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "event_shock",
+      "scope": "market",
+      "direction": "up",
+      "magnitude": "small"
+    }
+  },
+  {
+    "defId": "war",
+    "tier": "regime",
+    "name": "Start a War",
+    "description": "Two fictional nations go to war for 2 quarters. Defense and energy rise, airlines fall, and everything gets jumpier.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1.2,
+    "shopWeight": 1,
+    "heat": null,
+    "effect": {
+      "kind": "regime",
+      "quarters": 2,
+      "sectorDrift": {
+        "defense": 0.003,
+        "energy": 0.002,
+        "airlines": -0.004
+      },
+      "volMult": 1.4,
+      "corrMult": 1.3,
+      "headlines": {
+        "start": "h_seed_0020",
+        "during": [
+          "h_seed_0046",
+          "h_seed_0053",
+          "h_seed_0154"
+        ],
+        "end": "h_seed_0009"
+      }
+    }
+  },
+  {
+    "defId": "pandemic",
+    "tier": "regime",
+    "name": "Pandemic",
+    "description": "A new virus spreads for 2 quarters. Health and tech rise, airlines collapse.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1.2,
+    "shopWeight": 1,
+    "heat": null,
+    "effect": {
+      "kind": "regime",
+      "quarters": 2,
+      "sectorDrift": {
+        "health": 0.003,
+        "tech": 0.0015,
+        "airlines": -0.005
+      },
+      "volMult": 1.3,
+      "corrMult": 1.2,
+      "headlines": {
+        "start": "h_seed_0022",
+        "during": [
+          "h_seed_0055",
+          "h_seed_0157"
+        ],
+        "end": "h_seed_0011"
+      }
+    }
+  },
+  {
+    "defId": "coup",
+    "tier": "regime",
+    "name": "Depose a Head of State",
+    "description": "A fictional leader is overthrown for 1 quarter. Rates jump, volatility spikes, then things calm down.",
+    "legal": false,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 1,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "regime",
+      "quarters": 1,
+      "sectorDrift": {
+        "airlines": -0.002,
+        "defense": 0.001
+      },
+      "volMult": 1.8,
+      "corrMult": 1.4,
+      "rateDelta": 0.005,
+      "headlines": {
+        "start": "h_seed_0021",
+        "during": [
+          "h_seed_0156",
+          "h_seed_0158"
+        ],
+        "end": "h_seed_0012"
+      }
+    }
+  },
+  {
+    "defId": "lobbying",
+    "tier": "regime",
+    "name": "Lobby for a Law",
+    "description": "Pick a sector and push a subsidy bill. If it passes at the end of next quarter, the sector gets a lasting tailwind.",
+    "legal": true,
+    "targetKind": "sector",
+    "needsDirection": false,
+    "priceMult": 0.8,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "lobbying",
+      "quarters": 2,
+      "driftIfPassed": 0.0015,
+      "headlines": {
+        "start": "h_seed_0044",
+        "delayed": "h_seed_0065",
+        "passed": "h_seed_0045",
+        "failed": "h_seed_0052",
+        "beneficiary": "h_seed_0155"
+      }
+    }
+  },
+  {
+    "defId": "fact_check",
+    "tier": "counter",
+    "name": "Fact-Check",
+    "description": "Debunk the newest fake headline right away. Its move reverts now.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "fact_check"
+    }
+  },
+  {
+    "defId": "trading_halt",
+    "tier": "counter",
+    "name": "Trading Halt",
+    "description": "Pick a stock. Nobody can trade it for 5 seconds.",
+    "legal": true,
+    "targetKind": "stock",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "trading_halt"
+    }
+  },
+  {
+    "defId": "sec_tip_off",
+    "tier": "counter",
+    "name": "SEC Tip-Off",
+    "description": "Send an anonymous tip about the richest rival. They take heat, and the SEC watches them more closely.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "sec_tip_off",
+      "heat": "tipOff"
+    }
+  },
+  {
+    "defId": "freeze",
+    "tier": "mayhem",
+    "name": "Freeze",
+    "description": "Freeze a rival: they cannot trade for a tenth of the quarter.",
+    "legal": false,
+    "targetKind": "player",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 2,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "freeze",
+      "who": "target",
+      "share": 0.1
+    }
+  },
+  {
+    "defId": "ice_age",
+    "tier": "mayhem",
+    "name": "Ice Age",
+    "description": "Freeze every other player: nobody but you trades for a twentieth of the quarter.",
+    "legal": false,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1.8,
+    "shopWeight": 1,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "freeze",
+      "who": "others",
+      "share": 0.05
+    }
+  },
+  {
+    "defId": "pickpocket",
+    "tier": "mayhem",
+    "name": "Pickpocket",
+    "description": "Steal a random card from a rival's hand.",
+    "legal": false,
+    "targetKind": "player",
+    "needsDirection": false,
+    "priceMult": 0.8,
+    "shopWeight": 2,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "steal_card"
+    }
+  },
+  {
+    "defId": "flashbang",
+    "tier": "mayhem",
+    "name": "Flashbang",
+    "description": "Blind every other player for a few seconds.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 0.6,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "flashbang",
+      "ms": 4500
+    }
+  },
+  {
+    "defId": "uno_reverse",
+    "tier": "mayhem",
+    "name": "Uno Reverse",
+    "description": "Flip a rival's biggest bet: UP becomes DOWN, DOWN becomes UP.",
+    "legal": false,
+    "targetKind": "player",
+    "needsDirection": false,
+    "priceMult": 1.4,
+    "shopWeight": 2,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "reverse_trade"
+    }
+  },
+  {
+    "defId": "freak_out",
+    "tier": "mayhem",
+    "name": "Freak the F- Out",
+    "description": "Everyone panics and sells everything at market. You too.",
+    "legal": false,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1.6,
+    "shopWeight": 1,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "force_sell"
+    }
+  },
+  {
+    "defId": "jensen_special",
+    "tier": "event",
+    "name": "Jensen Special",
+    "description": "Everything goes down. Hard.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 2,
+    "shopWeight": 1,
+    "heat": null,
+    "effect": {
+      "kind": "event_shock",
+      "scope": "market",
+      "direction": "down",
+      "magnitude": "large"
+    }
+  },
+  {
+    "defId": "hodl",
+    "tier": "mayhem",
+    "name": "HODL",
+    "description": "Diamond hands: a rival cannot sell or cash out anything for a fifth of the quarter.",
+    "legal": true,
+    "targetKind": "player",
+    "needsDirection": false,
+    "priceMult": 1,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "hodl",
+      "share": 0.2
+    }
+  },
+  {
+    "defId": "force_buy",
+    "tier": "mayhem",
+    "name": "Force Buy",
+    "description": "Everyone else must bet all their buying power on your stock, in the direction you pick.",
+    "legal": false,
+    "targetKind": "stock",
+    "needsDirection": true,
+    "priceMult": 2,
+    "shopWeight": 1,
+    "heat": "illegalEvent",
+    "effect": {
+      "kind": "force_trade"
+    }
+  },
+  {
+    "defId": "are_you_human",
+    "tier": "mayhem",
+    "name": "Are You Human?",
+    "description": "Every other player must pass a 3x3 captcha before they can trade again.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 0.8,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "challenge",
+      "challenge": "captcha"
+    }
+  },
+  {
+    "defId": "monkeytype",
+    "tier": "mayhem",
+    "name": "MonkeyType",
+    "description": "Every other player must type out a sentence before they can trade again.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 0.8,
+    "shopWeight": 2,
+    "heat": null,
+    "effect": {
+      "kind": "challenge",
+      "challenge": "typing"
+    }
+  },
+  {
+    "defId": "surprise_bill",
+    "tier": "mayhem",
+    "name": "Surprise Bill",
+    "description": "Everyone, you included, buys random stocks until they hold five.",
+    "legal": true,
+    "targetKind": "none",
+    "needsDirection": false,
+    "priceMult": 1.2,
+    "shopWeight": 1,
+    "heat": null,
+    "effect": {
+      "kind": "surprise_bill",
+      "positions": 5,
+      "stake": 0.1
+    }
+  }
+]

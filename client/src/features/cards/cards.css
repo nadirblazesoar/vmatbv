@@ -1,0 +1,332 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/*
+ * Cards feature: card face, shop grid, hand, heat and jail.
+ * Cards look like playing cards: a cream face, a colored band for their type, a hard shadow.
+ * Colors and fonts only through var(--tg-...) from theme.ts.
+ */
+
+.card {
+  --card-tint: var(--tg-color-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 10px 8px;
+  color: var(--tg-color-card-text);
+  background: var(--tg-color-card-face);
+  border: 3px solid var(--card-tint);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--tg-color-shadow);
+  overflow: hidden;
+}
+.card--insider {
+  --card-tint: var(--tg-color-info);
+}
+.card--fake {
+  --card-tint: var(--tg-color-warn);
+}
+.card--event {
+  --card-tint: var(--tg-color-up);
+}
+.card--regime {
+  --card-tint: var(--tg-color-accent);
+}
+.card--counter {
+  --card-tint: var(--tg-color-text-dim);
+}
+/* Mayhem: cards aimed at other players. */
+.card--mayhem {
+  --card-tint: var(--tg-color-balatro-red);
+}
+/* The colored band across the top of the card. */
+.card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -10px 2px;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tg-color-card-text);
+  background: var(--card-tint);
+}
+.card__legal {
+  opacity: 0.7;
+}
+.card__illegal {
+  padding: 0 6px;
+  color: var(--tg-color-text-bright);
+  background: var(--tg-color-down);
+  border-radius: 4px;
+}
+.card__name {
+  font-family: var(--tg-font-display);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--tg-color-card-text);
+}
+.card__text {
+  margin: 0;
+  font-family: var(--tg-font-sans);
+  font-size: 12px;
+  color: var(--tg-color-card-text);
+}
+.card__hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--tg-color-card-text) 60%, var(--tg-color-card-face));
+}
+.card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.card__price {
+  flex: 1;
+  font-family: var(--tg-font-display);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--tg-color-card-text);
+}
+.card__btn,
+.game-button {
+  font: inherit;
+  font-family: var(--tg-font-display);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  color: var(--tg-color-text-bright);
+  background: var(--tg-color-panel);
+  border: 2px solid var(--tg-color-shadow);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--tg-color-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card__btn:hover:not(:disabled),
+.game-button:hover:not(:disabled) {
+  background: var(--card-button-fill, var(--tg-color-panel-raised));
+}
+.card__btn--up {
+  --card-button-fill: var(--tg-color-up);
+  color: var(--tg-color-on-up);
+  background: var(--card-button-fill);
+}
+.card__btn--down {
+  --card-button-fill: var(--tg-color-down);
+  color: var(--tg-color-on-down);
+  background: var(--card-button-fill);
+}
+.card__btn--up:hover:not(:disabled),
+.card__btn--down:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.card__btn:active:not(:disabled),
+.game-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tg-color-shadow);
+}
+.card__btn:disabled,
+.game-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- shop */
+
+.shop__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.shop .card {
+  padding: 0 12px 12px;
+  min-height: 190px;
+}
+.shop .card__head {
+  margin: 0 -12px 4px;
+  padding: 5px 12px;
+  font-size: 11px;
+}
+.shop .card__name {
+  font-size: 19px;
+}
+.shop .card__text {
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.shop .card__btn {
+  font-size: 14px;
+  padding: 5px 14px;
+}
+.shop__intro {
+  font-size: 13px;
+  color: var(--tg-color-text);
+}
+
+/* ---------------------------------------------------------------- hand */
+
+.hand .panel__body {
+  gap: 6px;
+  padding: 2px 10px 10px;
+}
+/* The hand: handLimit upright cards side by side, filling the panel. */
+.hand__list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+  min-height: 0;
+}
+/* Fill the height the panel has, but never taller than a playing card. */
+.hand .card,
+.hand__slot {
+  height: 100%;
+  max-height: 240px;
+}
+.hand .card {
+  min-height: 0;
+  padding: 0 7px 7px;
+  border-radius: 10px;
+  transition: transform 120ms ease;
+}
+.hand .card:hover {
+  transform: translateY(-3px) rotate(-1deg);
+}
+.hand .card__head {
+  margin: 0 -7px 0;
+  padding: 2px 7px;
+  font-size: 9px;
+}
+.hand .card__name {
+  font-size: 13px;
+  line-height: 1.15;
+}
+.hand .card__text {
+  flex: 1;
+  min-height: 0;
+  font-size: 10.5px;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.hand .card__hint {
+  display: none;
+}
+.hand .card__actions {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.hand .card__actions:has(> .card__rivals) {
+  flex: 1;
+  min-height: 0;
+  flex-flow: column nowrap;
+  align-items: stretch;
+}
+.card__actions:has(> .card__rivals) > .card__target {
+  flex: none;
+}
+.card__rivals {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 2px;
+}
+.card__rivals:empty {
+  display: none;
+}
+.card__target {
+  flex-basis: 100%;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--tg-color-card-text) 65%, var(--tg-color-card-face));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hand .card__btn {
+  flex: 1;
+  padding: 2px 4px;
+  font-size: 11px;
+  box-shadow: 0 2px 0 var(--tg-color-shadow);
+}
+.hand__slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--tg-color-text-dim);
+  border: 2px dashed var(--tg-color-border-strong);
+  border-radius: 10px;
+}
+.hand__empty {
+  font-size: 12px;
+  color: var(--tg-color-text-dim);
+}
+.hand__heat {
+  font-weight: 800;
+}
+.hand__heat--none {
+  color: var(--tg-color-text-dim);
+}
+.hand__heat--some {
+  color: var(--tg-color-warn);
+}
+.hand__heat--high {
+  color: var(--tg-color-down);
+}
+.hand__jail {
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--tg-color-text-bright);
+  background: color-mix(in srgb, var(--tg-color-down) 60%, var(--tg-color-panel));
+  border: 2px solid var(--tg-color-down);
+  border-radius: 8px;
+}
+
+.shop__underdog {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 4px 5px 4px 10px;
+  border: 2px solid var(--tg-color-shadow);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--tg-color-shadow);
+  background: var(--tg-color-panel);
+  color: var(--tg-color-text-bright);
+  font: 700 14px/1.25 var(--tg-font-paper);
+}
+.shop__underdog strong,
+.card__discount {
+  display: inline-block;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--tg-color-up);
+  color: var(--tg-color-on-up);
+  font-family: var(--tg-font-paper);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.card__discount {
+  margin-inline-start: 5px;
+}

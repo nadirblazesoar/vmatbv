@@ -1,0 +1,285 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/*
+ * Trading feature: placing a bet and your money.
+ * Colors and fonts only through var(--tg-...) from theme.ts.
+ */
+
+/* ---------------------------------------------------------------- place a bet */
+
+.order .panel__body {
+  gap: 6px;
+  padding: 2px 10px 10px;
+}
+.order__on {
+  color: var(--tg-color-text);
+  font-family: var(--tg-font-mono);
+}
+.order__on strong {
+  color: var(--tg-color-text-bright);
+}
+/* Six bet buttons: top row green ▲ (it goes up), bottom row red ▼ (it goes down), one amount each. */
+.bet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.bet-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 4px 2px;
+  font: inherit;
+  font-family: var(--tg-font-display);
+  font-size: 16px;
+  font-weight: 900;
+  border: 2px solid var(--tg-color-shadow);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--tg-color-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bet-btn__arrow {
+  font-size: 13px;
+}
+.bet-btn--up {
+  color: var(--tg-color-on-up);
+  background: var(--tg-color-up);
+}
+.bet-btn--down {
+  color: var(--tg-color-on-down);
+  background: var(--tg-color-down);
+}
+.bet-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.bet-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tg-color-shadow);
+}
+.bet-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.order__cash {
+  font: inherit;
+  font-family: var(--tg-font-display);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 2px;
+  color: var(--tg-color-text-bright);
+  background: var(--tg-color-panel-raised);
+  border: 2px solid var(--tg-color-border-strong);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--tg-color-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.order__cash:hover:not(:disabled) {
+  border-color: var(--tg-color-accent);
+}
+.order__cash:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tg-color-shadow);
+}
+.order__cash:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.order__held-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 5px;
+  align-items: center;
+}
+.order__cash {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.order__cash--primary {
+  min-height: 34px;
+  padding: 4px 10px;
+  color: var(--tg-color-on-accent);
+  background: var(--tg-color-accent);
+  border-color: color-mix(in srgb, var(--tg-color-accent) 70%, var(--tg-color-shadow));
+  font-size: 13px;
+}
+.order__cash--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tg-color-accent) 85%, var(--tg-color-text-bright));
+  border-color: var(--tg-color-accent);
+}
+.order__held {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--tg-color-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order__held--up {
+  color: var(--tg-color-up);
+}
+.order__held--down {
+  color: var(--tg-color-down);
+}
+.order__note {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--tg-color-text-dim);
+}
+.order__fill {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--tg-color-bg-inset);
+  border: 2px solid var(--tg-color-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order__fill--forced {
+  color: var(--tg-color-warn);
+  border-color: var(--tg-color-warn);
+}
+
+/* ---------------------------------------------------------------- your money, your positions */
+
+.money .panel__body,
+.positions .panel__body {
+  gap: 4px;
+  padding: 0 10px 8px;
+}
+.positions__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.positions__legend {
+  display: inline-flex;
+  gap: 8px;
+  font-weight: 700;
+}
+.positions__score {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.positions__worth {
+  font-family: var(--tg-font-display);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--tg-color-accent);
+  text-shadow: 0 2px 0 var(--tg-color-shadow);
+}
+.positions__pnl {
+  font-weight: 800;
+  font-size: 13px;
+}
+.positions__sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tg-color-text-dim);
+}
+.positions__sub strong {
+  color: var(--tg-color-text);
+}
+.positions__out {
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--tg-color-text-bright);
+  background: color-mix(in srgb, var(--tg-color-down) 60%, var(--tg-color-panel));
+  border: 2px solid var(--tg-color-down);
+  border-radius: 8px;
+}
+.positions__empty {
+  font-size: 12px;
+  color: var(--tg-color-text-dim);
+}
+.positions__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 5px;
+  font-size: 15px;
+  line-height: 38px;
+}
+.positions__table th {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--tg-color-text-dim);
+  text-align: right;
+  text-transform: uppercase;
+}
+.positions__table th:first-child,
+.positions__table td:first-child {
+  text-align: left;
+}
+.positions__table td {
+  text-align: right;
+  white-space: nowrap;
+  padding: 0 8px;
+  background: var(--tg-color-bg-inset);
+}
+.positions__table td:first-child {
+  border-radius: 6px 0 0 6px;
+  border-left: 4px solid transparent;
+}
+.positions__row--up td:first-child {
+  border-left-color: var(--tg-color-up);
+}
+.positions__row--down td:first-child {
+  border-left-color: var(--tg-color-down);
+}
+.positions__table td:last-child {
+  padding-block: 4px 7px;
+  border-radius: 0 6px 6px 0;
+}
+.positions__row {
+  cursor: pointer;
+}
+.positions__row:hover td {
+  background: var(--tg-color-panel-raised);
+}
+.positions__row--selected td {
+  background: color-mix(in srgb, var(--tg-color-accent) 18%, var(--tg-color-bg-inset));
+}
+.positions__sym {
+  font-family: var(--tg-font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tg-color-text-bright);
+}
+.positions__dir {
+  font-weight: 800;
+}
+.positions__dir--up {
+  color: var(--tg-color-up);
+}
+.positions__dir--down {
+  color: var(--tg-color-down);
+}
+.positions__profit {
+  font-weight: 800;
+}
+.positions__close {
+  display: block;
+  margin-inline-start: auto;
+  line-height: 1.1;
+}
+
+.order__jail {
+  padding: 6px 8px;
+  border: 1px solid var(--tg-color-accent);
+  border-radius: 5px;
+  color: var(--tg-color-accent);
+  font-size: 12px;
+  font-weight: 700;
+}

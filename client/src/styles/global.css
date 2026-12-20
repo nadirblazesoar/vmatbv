@@ -1,0 +1,1184 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/*
+ * Global styles. Colors and fonts come ONLY from theme.ts through var(--tg-color-*) / var(--tg-font-*).
+ * No literal colors in this file: translucent variants are built with color-mix().
+ * Feature-specific styles can live next to their feature (features/<x>/<x>.css) following the same rule.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * No scrollbars anywhere: lists, panels and the page still scroll with the wheel, touch or keys, but
+ * the bars are hidden so the table looks like a game, not a web page.
+ */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Text cannot be highlighted (a game, not a document); fields you type in still can. */
+html {
+  user-select: none;
+  -webkit-user-select: none;
+}
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* The table felt. A plain color on purpose: a fixed gradient made every 10 Hz repaint costlier. */
+  background: var(--tg-color-bg);
+  color: var(--tg-color-text);
+  font-family: var(--tg-font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* ---------------------------------------------------------------- phase accent colors */
+
+.phase--LOBBY {
+  --phase-color: var(--tg-color-text-dim);
+}
+.phase--BRIEFING {
+  --phase-color: var(--tg-color-info);
+}
+.phase--TRADING {
+  --phase-color: var(--tg-color-up);
+}
+.phase--EARNINGS {
+  --phase-color: var(--tg-color-warn);
+}
+.phase--RESULTS {
+  --phase-color: var(--tg-color-accent);
+}
+.phase--SHOP {
+  --phase-color: var(--tg-color-accent);
+}
+.phase--FINAL {
+  --phase-color: var(--tg-color-text-bright);
+}
+
+/* ---------------------------------------------------------------- controls */
+
+.btn {
+  font: inherit;
+  font-family: var(--tg-font-display);
+  font-weight: 700;
+  color: var(--tg-color-text-bright);
+  background: var(--tg-color-panel-raised);
+  border: 2px solid var(--tg-color-border-strong);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--tg-color-shadow);
+  padding: 8px 14px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tg-color-shadow);
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--tg-color-text-dim);
+}
+.btn:focus-visible,
+.input:focus-visible {
+  outline: 2px solid var(--tg-color-accent);
+  outline-offset: 1px;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: var(--tg-color-accent);
+  border-color: color-mix(in srgb, var(--tg-color-accent) 70%, var(--tg-color-shadow));
+  color: var(--tg-color-on-accent);
+  font-weight: 800;
+}
+.btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tg-color-accent) 85%, var(--tg-color-text-bright));
+  border-color: var(--tg-color-accent);
+}
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--tg-color-text-dim);
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 4px 8px;
+}
+.btn--ghost:hover:not(:disabled) {
+  color: var(--tg-color-text);
+  border-color: var(--tg-color-border);
+}
+.btn--wide {
+  width: 100%;
+  padding: 12px 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  color: var(--tg-color-text-dim);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.input {
+  font: inherit;
+  font-size: 18px;
+  color: var(--tg-color-text-bright);
+  background: var(--tg-color-bg-inset);
+  border: 2px solid var(--tg-color-border-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.input::placeholder {
+  color: color-mix(in srgb, var(--tg-color-text-dim) 60%, transparent);
+}
+
+/* ---------------------------------------------------------------- connection badge */
+
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--tg-color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.conn__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tg-color-text-dim);
+}
+.conn--open .conn__dot {
+  background: var(--tg-color-up);
+}
+.conn--connecting .conn__dot,
+.conn--reconnecting .conn__dot {
+  background: var(--tg-color-warn);
+  animation: tg-blink 1s steps(2, start) infinite;
+}
+.conn--reconnecting {
+  color: var(--tg-color-warn);
+}
+.conn--closed .conn__dot {
+  background: var(--tg-color-down);
+}
+
+@keyframes tg-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---------------------------------------------------------------- error banner */
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  font-weight: 700;
+  color: var(--tg-color-text-bright);
+  background: color-mix(in srgb, var(--tg-color-down) 70%, var(--tg-color-panel));
+  border: 2px solid var(--tg-color-down);
+  border-radius: 8px;
+  box-shadow: 0 4px 0 var(--tg-color-shadow);
+}
+
+/* ---------------------------------------------------------------- panel */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--tg-color-panel);
+  border: 2px solid var(--tg-color-border);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 var(--tg-color-shadow);
+}
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 4px;
+}
+.panel__title {
+  font-family: var(--tg-font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tg-color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.panel__aside {
+  font-size: 12px;
+  color: var(--tg-color-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel__body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px;
+  text-align: center;
+  color: var(--tg-color-text-dim);
+  border: 2px dashed var(--tg-color-border);
+  border-radius: 10px;
+  background: var(--tg-color-bg-inset);
+}
+
+/* ---------------------------------------------------------------- roster */
+
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.roster__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--tg-color-bg-inset);
+  border: 2px solid var(--tg-color-border);
+  border-radius: 8px;
+}
+.roster__seat {
+  color: var(--tg-color-text-dim);
+  font-size: 0.85em;
+}
+.roster__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tg-color-text-bright);
+  font-weight: 700;
+}
+.roster__tag {
+  font-size: 0.75em;
+  font-weight: 800;
+  color: var(--tg-color-on-accent);
+  background: var(--tg-color-accent);
+  border-radius: 4px;
+  padding: 0 5px;
+  text-transform: uppercase;
+}
+.roster__state {
+  font-size: 0.8em;
+  color: var(--tg-color-up);
+  text-transform: uppercase;
+}
+.roster__row--me {
+  border-color: var(--tg-color-accent);
+}
+.roster__row--offline .roster__name {
+  color: var(--tg-color-text-dim);
+}
+.roster__row--offline .roster__state {
+  color: var(--tg-color-down);
+}
+.roster__row--empty {
+  border-style: dashed;
+  background: transparent;
+}
+.lobby .roster--large {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* ---------------------------------------------------------------- join screen */
+
+.center-screen {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.join-card {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  background: var(--tg-color-panel);
+  border: 3px solid var(--tg-color-accent);
+  border-radius: 16px;
+  box-shadow: 0 8px 0 var(--tg-color-shadow);
+}
+.join-card__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--tg-font-display);
+  font-size: clamp(40px, 8vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--tg-color-accent);
+  text-shadow:
+    0 2px 0 var(--tg-color-shadow),
+    0 5px 0 var(--tg-color-shadow),
+    0 0 18px color-mix(in srgb, var(--tg-color-up) 55%, transparent);
+  filter: drop-shadow(0 8px 8px color-mix(in srgb, var(--tg-color-up) 28%, transparent));
+  animation: logo-arrive 700ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    logo-glow 3.2s ease-in-out 900ms infinite;
+}
+.seat-taken__text {
+  color: var(--tg-color-text);
+  line-height: 1.5;
+}
+.join-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.view-link { text-decoration: none; }
+.credit-dialog {
+  width: min(320px, calc(100% - 32px));
+  margin: auto;
+  padding: 24px;
+  color: var(--tg-color-text);
+  background: var(--tg-color-panel);
+  border: 1px solid var(--tg-color-border-strong);
+  border-radius: 8px;
+  box-shadow: 0 6px 0 var(--tg-color-shadow);
+  text-align: center;
+}
+.credit-dialog::backdrop {
+  background: color-mix(in srgb, var(--tg-color-shadow) 75%, transparent);
+}
+.credit-dialog h2 {
+  margin-bottom: 16px;
+  color: var(--tg-color-accent);
+}
+.credit-dialog h3 {
+  font-size: 14px;
+  color: var(--tg-color-text-dim);
+}
+.credit-dialog__authors {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 20px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.credit-dialog__contributors {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 20px;
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- /play shell + header */
+
+.play {
+  /* A tilted paper on the pile (or the pile sliding down) may poke past the window: clip it instead of growing the page. */
+  overflow: clip;
+  height: 100%;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* One slim line: phase and what to do, quarter, countdown, you. */
+.phase-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 3px 12px 4px;
+  background: var(--tg-color-panel);
+  border-bottom: 3px solid var(--tg-color-shadow);
+}
+.phase-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--tg-font-display);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--tg-color-accent);
+  text-shadow: 0 2px 0 var(--tg-color-shadow);
+  white-space: nowrap;
+}
+.phase-header__phase {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.phase-header__name {
+  flex: none;
+  font-family: var(--tg-font-display);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--phase-color);
+  text-shadow: 0 2px 0 var(--tg-color-shadow);
+}
+.phase-header__hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tg-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phase-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+.phase-header .phase-ready {
+  flex: none;
+}
+.phase-header__quarter {
+  font-family: var(--tg-font-display);
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--tg-color-text-bright);
+  white-space: nowrap;
+}
+.phase-header__countdown {
+  min-width: 4.5ch;
+  font-family: var(--tg-font-display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: right;
+  color: var(--tg-color-text-bright);
+}
+.phase-header__countdown--urgent {
+  color: var(--tg-color-down);
+}
+.phase-header__me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.phase-header__player-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phase-header__end {
+  padding: 2px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.phase-header__player {
+  font-weight: 700;
+  color: var(--tg-color-text-bright);
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phase-header__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+}
+.phase-header__progress-bar {
+  height: 100%;
+  background: var(--phase-color);
+  /* Scaled, not resized: a width transition re-lays-out and repaints the page on every frame of the game. */
+  transform-origin: left center;
+  transition: transform 0.2s linear;
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------- lobby */
+
+/* The lobby has no top bar: only the sound switch, in the top right corner. */
+.play__sound {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 2;
+}
+
+.lobby {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 480px) minmax(280px, 420px);
+  grid-auto-rows: max-content;
+  justify-content: center;
+  align-content: start;
+  gap: 12px;
+  padding: 32px 16px;
+  overflow: auto;
+}
+.lobby__hero {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 0 0 4px;
+  color: var(--tg-color-accent);
+  font-family: var(--tg-font-display);
+  font-size: clamp(48px, 8vw, 84px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-shadow:
+    0 3px 0 var(--tg-color-shadow),
+    0 8px 0 var(--tg-color-shadow);
+  filter: drop-shadow(0 12px 10px color-mix(in srgb, var(--tg-color-up) 28%, transparent));
+  animation: lobby-logo-arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lobby__hero .game-logo,
+.join-card__brand .game-logo {
+  transform-origin: center;
+}
+.lobby__hero .game-logo {
+  animation: lobby-logo-breathe 2.4s ease-in-out 1s infinite;
+}
+.lobby__hero .game-logo__mark {
+  width: 1.1em;
+  height: 1.1em;
+  animation: lobby-mark-pop 2.4s ease-in-out 1s infinite;
+}
+.lobby__settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 2px solid var(--tg-color-border);
+  border-radius: 10px;
+  background: var(--tg-color-bg-inset);
+}
+.lobby__setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.lobby__setting-label {
+  flex: 0 0 105px;
+  white-space: nowrap;
+  font: 700 14px/1.2 var(--tg-font-paper);
+  color: var(--tg-color-text-dim);
+}
+.lobby__setting-options {
+  display: flex;
+  flex: 1 1 190px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lobby__color-options {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 23px));
+  justify-content: center;
+}
+.lobby__color-name {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+.lobby__color {
+  position: relative;
+  cursor: pointer;
+}
+.lobby__color input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.lobby__color-swatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--tg-color-bg-inset);
+  border-radius: 50%;
+  color: var(--tg-color-on-accent);
+  font: 700 10px/1 var(--tg-font-mono);
+  white-space: nowrap;
+}
+.lobby__color:hover input:not(:disabled) + .lobby__color-swatch,
+.lobby__color input:checked + .lobby__color-swatch {
+  box-shadow: 0 0 0 1px var(--tg-color-text-bright);
+}
+.lobby__color input:focus-visible + .lobby__color-swatch {
+  outline: 2px solid var(--tg-color-accent);
+  outline-offset: 2px;
+}
+.lobby__color input:disabled:not(:checked) + .lobby__color-swatch {
+  cursor: not-allowed;
+}
+.lobby__color input:disabled + .lobby__color-swatch:empty {
+  opacity: 0.35;
+}
+.lobby__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.lobby__secondary-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.lobby__note {
+  color: var(--tg-color-text-dim);
+  font-size: 12px;
+}
+.lobby__debug {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- trading desk grid */
+
+.desk {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 480px minmax(0, 1fr) minmax(0, 1fr) 380px;
+  /* The first row fits the stock list. Both positions panels span the middle and bottom rows. */
+  grid-template-rows: auto minmax(0, 1fr) minmax(190px, 26vh);
+  grid-template-areas:
+    'list   chart     chart     side'
+    'rivals positions positions side'
+    'rivals positions positions news';
+  gap: 8px;
+  padding: 8px;
+}
+/* RESULTS / SHOP / FINAL: one stage panel takes the place of everything but the side column. */
+.desk--stage {
+  grid-template-areas:
+    'stage stage stage side'
+    'stage stage stage side'
+    'stage stage stage side';
+}
+.desk__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.desk__side > .panel {
+  flex: none;
+}
+.desk__side > .desk__hand {
+  flex: 1;
+  min-height: 0;
+}
+/* Server errors (rejected order, ...) float as a toast so the grid never jumps. */
+.desk__errors {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 10;
+  min-width: 320px;
+  max-width: 80vw;
+  background: var(--tg-color-panel);
+  border-radius: 8px;
+}
+.desk__stage {
+  grid-area: stage;
+}
+.desk__list {
+  grid-area: list;
+}
+.desk__chart {
+  grid-area: chart;
+}
+/* The headline tray: papers land here, at the bottom right under the cards (news/news.css). */
+.desk__news {
+  grid-area: news;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+/* The earnings report (BRIEFING, EARNINGS, FINAL): over the chart, or under the final standings. */
+.desk__earnings {
+  grid-area: chart;
+  z-index: 4;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+.desk__earnings:empty {
+  display: none;
+}
+.desk--final:has(.desk__earnings > .earnings) {
+  grid-template-areas:
+    'stage    stage    stage    side'
+    'stage    stage    stage    side'
+    'earnings earnings earnings side';
+}
+.desk--final .desk__earnings {
+  grid-area: earnings;
+}
+.desk__rivals {
+  grid-area: rivals;
+}
+.desk__positions {
+  grid-area: positions;
+}
+
+/* ---------------------------------------------------------------- /floor (projector) */
+
+.floor {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 26vw);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top  top'
+    'main side'
+    'tape tape';
+}
+.floor__top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  padding: 1.5vh 2.5vw;
+  background: var(--tg-color-panel);
+  border-bottom: 1px solid var(--tg-color-border);
+}
+.floor__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1vw;
+  flex: 1;
+  font-size: clamp(2.8vw, 3.4vw, 56px);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--tg-color-accent);
+  text-shadow: 0 3px 0 var(--tg-color-shadow);
+}
+.game-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+  line-height: 1;
+}
+.game-logo__mark {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+.game-logo__mark rect {
+  fill: currentColor;
+  stroke: none;
+}
+.floor__quarter {
+  font-size: 2.6vw;
+  font-weight: 700;
+  color: var(--tg-color-text-bright);
+}
+.floor__main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  padding: 3vh 3vw;
+  min-width: 0;
+}
+.floor__lobby-brand {
+  margin: 0;
+  color: var(--tg-color-accent);
+  font-family: var(--tg-font-display);
+  font-size: clamp(56px, 9vw, 150px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-align: center;
+  text-shadow:
+    0 4px 0 var(--tg-color-shadow),
+    0 10px 0 var(--tg-color-shadow);
+  filter: drop-shadow(0 16px 14px color-mix(in srgb, var(--tg-color-up) 32%, transparent));
+  animation: lobby-logo-arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.floor__lobby-brand .game-logo {
+  animation: lobby-logo-breathe 2.4s ease-in-out 1s infinite;
+}
+.floor__lobby-brand .game-logo__mark {
+  width: 1.05em;
+  height: 1.05em;
+  animation: lobby-mark-pop 2.4s ease-in-out 1s infinite;
+}
+
+@keyframes logo-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.82);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes logo-glow {
+  0%, 100% {
+    filter: drop-shadow(0 10px 8px color-mix(in srgb, var(--tg-color-up) 24%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 14px 16px color-mix(in srgb, var(--tg-color-up) 52%, transparent));
+  }
+}
+@keyframes lobby-logo-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.88);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.06);
+  }
+  78% {
+    transform: translateY(-3px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes lobby-logo-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 8px 7px color-mix(in srgb, var(--tg-color-up) 18%, transparent));
+  }
+  50% {
+    transform: translateY(-5px) scale(1.025);
+    filter: drop-shadow(0 15px 12px color-mix(in srgb, var(--tg-color-up) 48%, transparent));
+  }
+}
+@keyframes lobby-mark-pop {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-3deg) scale(1.09);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join-card__brand,
+  .lobby__hero,
+  .floor__lobby-brand {
+    animation: none;
+  }
+  .lobby__hero .game-logo,
+  .lobby__hero .game-logo__mark,
+  .floor__lobby-brand .game-logo,
+  .floor__lobby-brand .game-logo__mark {
+    animation: none;
+  }
+}
+/* Lobby: phase and countdown are stacked. While a game is running they share a status line. */
+.floor__status {
+  display: contents;
+}
+.floor__phase {
+  font-size: 7.5vw;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--phase-color);
+}
+.floor__countdown {
+  font-size: 14vw;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tg-color-text-bright);
+}
+.floor__countdown--urgent {
+  color: var(--tg-color-down);
+}
+/* No timer (LOBBY, FINAL): keep the slot, drop the shouting. */
+.floor__countdown--idle {
+  font-size: 4vw;
+  color: var(--tg-color-border-strong);
+}
+.floor__sealed {
+  display: grid;
+  place-content: center;
+  gap: 1vh;
+  min-height: 40vh;
+  text-align: center;
+  border: 2px dashed var(--tg-color-border-strong);
+  border-radius: 12px;
+}
+.floor__sealed-title {
+  font-size: 5vw;
+  font-weight: 900;
+  color: var(--tg-color-accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.floor__sealed-text {
+  font-size: 2vw;
+  color: var(--tg-color-text-dim);
+}
+.floor__hint {
+  font-size: 2vw;
+  color: var(--tg-color-text-dim);
+  text-align: center;
+}
+.floor__url {
+  color: var(--tg-color-accent);
+  font-weight: 700;
+}
+.floor__progress {
+  width: 70%;
+  height: 0.8vh;
+  background: var(--tg-color-bg-inset);
+  border: 1px solid var(--tg-color-border);
+}
+.floor__progress-bar {
+  height: 100%;
+  background: var(--phase-color);
+  /* Scaled, not resized: a width transition re-lays-out and repaints the page on every frame of the game. */
+  transform-origin: left center;
+  transition: transform 0.2s linear;
+  will-change: transform;
+}
+/* Game running: status line on top, with the chart or standings below. */
+.floor__main--playing {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 1.5vh;
+  padding: 2vh 2vw;
+}
+.floor__main--playing .floor__status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2vw;
+}
+.floor__main--playing .floor__phase {
+  font-size: 4vw;
+}
+.floor__main--playing .floor__countdown {
+  font-size: 6vw;
+}
+.floor__main--playing .floor__countdown--idle {
+  font-size: 2.5vw;
+}
+.floor__main--playing .floor__hint {
+  font-size: 1.4vw;
+  text-align: left;
+}
+.floor__main--playing .floor__progress {
+  width: 100%;
+  flex: none;
+}
+.floor__net-worth {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+}
+.floor__net-worth-title {
+  font-family: var(--tg-font-display);
+  font-size: clamp(20px, 2vw, 38px);
+  color: var(--tg-color-text-bright);
+}
+.floor__net-worth-chart {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--tg-color-bg-inset);
+  border: 2px solid var(--tg-color-border);
+  border-radius: 10px;
+}
+.floor-worth {
+  display: grid;
+  gap: 1vh;
+}
+.floor-worth__player {
+  display: grid;
+  gap: 0.3vh;
+  padding: 1.2vh 1vw;
+  background: var(--tg-color-bg-inset);
+  border: 1px solid var(--tg-color-border);
+  border-radius: 8px;
+}
+.floor-worth__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 1.5vw, 29px);
+}
+.floor-worth__swatch {
+  width: 0.8em;
+  height: 4px;
+  flex: none;
+}
+.floor-worth__offline {
+  margin-left: auto;
+  color: var(--tg-color-text-dim);
+}
+.floor-worth__value {
+  font-family: var(--tg-font-display);
+  font-size: clamp(18px, 2vw, 38px);
+  color: var(--tg-color-text-bright);
+  overflow-wrap: anywhere;
+}
+.floor__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  padding: 3vh 2vw;
+  background: var(--tg-color-panel);
+  border-left: 1px solid var(--tg-color-border);
+  font-size: 1.7vw;
+  min-width: 0;
+}
+.floor__side-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.4vw;
+  color: var(--tg-color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.floor__side-count {
+  color: var(--tg-color-text-dim);
+}
+.floor .conn {
+  font-size: 1.1vw;
+}
+.floor .roster {
+  gap: 1vh;
+}
+.floor .roster__row {
+  padding: 1.2vh 1vw;
+}
+.floor__side--large > :is(.roster, .floor-worth) {
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+}
+.floor__side--large .roster__row,
+.floor__side--large .floor-worth__player {
+  flex: none;
+  padding-block: 4px;
+}
+.floor__side--large .floor-worth__player {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+.floor__side--large .floor-worth__value {
+  font-size: 18px;
+}
+
+.phase-header__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* /play keeps the chart header to the name and price; the projector keeps its own look. */
+.play .sym-head__facts {
+  display: none;
+}
